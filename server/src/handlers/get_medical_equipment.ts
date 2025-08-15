@@ -1,15 +1,47 @@
+import { db } from '../db';
+import { medicalEquipmentTable } from '../db/schema';
 import { type MedicalEquipment } from '../schema';
+import { eq } from 'drizzle-orm';
 
 export async function getMedicalEquipment(): Promise<MedicalEquipment[]> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is fetching all medical equipment from the database.
-    // Should return equipment data with proper condition colors for UI display.
-    return Promise.resolve([]);
+  try {
+    const results = await db.select()
+      .from(medicalEquipmentTable)
+      .execute();
+
+    // Convert timestamps and return the medical equipment data
+    return results.map(equipment => ({
+      ...equipment,
+      entry_date: equipment.entry_date,
+      created_at: equipment.created_at,
+      updated_at: equipment.updated_at
+    }));
+  } catch (error) {
+    console.error('Failed to fetch medical equipment:', error);
+    throw error;
+  }
 }
 
 export async function getMedicalEquipmentById(id: number): Promise<MedicalEquipment | null> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is fetching a single medical equipment by ID.
-    // Should return null if equipment not found.
-    return Promise.resolve(null);
+  try {
+    const results = await db.select()
+      .from(medicalEquipmentTable)
+      .where(eq(medicalEquipmentTable.id, id))
+      .execute();
+
+    if (results.length === 0) {
+      return null;
+    }
+
+    const equipment = results[0];
+    return {
+      ...equipment,
+      entry_date: equipment.entry_date,
+      created_at: equipment.created_at,
+      updated_at: equipment.updated_at
+    };
+  } catch (error) {
+    console.error('Failed to fetch medical equipment by ID:', error);
+    throw error;
+  }
 }

@@ -1,8 +1,24 @@
+import { db } from '../db';
+import { usersTable } from '../db/schema';
 import { type User } from '../schema';
 
-export async function getUsers(): Promise<Omit<User, 'password_hash'>[]> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is fetching all users from the database (Admin only).
-    // Should exclude password_hash from returned data for security.
-    return Promise.resolve([]);
-}
+export const getUsers = async (): Promise<Omit<User, 'password_hash'>[]> => {
+  try {
+    // Fetch all users from database
+    const results = await db.select({
+      id: usersTable.id,
+      username: usersTable.username,
+      email: usersTable.email,
+      role: usersTable.role,
+      created_at: usersTable.created_at,
+      updated_at: usersTable.updated_at
+    })
+      .from(usersTable)
+      .execute();
+
+    return results;
+  } catch (error) {
+    console.error('Failed to fetch users:', error);
+    throw error;
+  }
+};
